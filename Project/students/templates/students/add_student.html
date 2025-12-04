@@ -1,0 +1,473 @@
+{% extends 'students/base.html' %}
+
+{% block title %}Add Student - Student Record Management System{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-container {
+        max-width: 600px;
+        margin: 0 auto;
+        animation: slideInFromRight 0.6s ease;
+    }
+
+    @keyframes slideInFromRight {
+        from {
+            opacity: 0;
+            transform: translateX(50px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    .form-title {
+        text-align: center;
+        font-size: 2.5em;
+        margin-bottom: 30px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .form-group {
+        margin-bottom: 25px;
+        position: relative;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        color: #333;
+        font-weight: 600;
+        font-size: 1.1em;
+    }
+
+    .form-group input {
+        width: 100%;
+        padding: 15px;
+        border: 2px solid #ddd;
+        border-radius: 10px;
+        font-size: 1em;
+        transition: all 0.3s ease;
+        background: white;
+        outline: none;
+    }
+
+    .form-group input:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1),
+                    0 0 20px rgba(102, 126, 234, 0.3);
+        transform: translateY(-2px);
+    }
+
+    .form-group input:hover {
+        border-color: #764ba2;
+    }
+
+    .submit-btn {
+        width: 100%;
+        padding: 15px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-size: 1.2em;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        margin-top: 10px;
+    }
+
+    .submit-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+    }
+
+    .submit-btn:active {
+        transform: translateY(-1px);
+    }
+
+    .back-link {
+        display: inline-block;
+        margin-top: 20px;
+        color: #667eea;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .back-link:hover {
+        color: #764ba2;
+        transform: translateX(-5px);
+    }
+
+    .form-group input.invalid {
+        border-color: #f5576c;
+        box-shadow: 0 0 0 3px rgba(245, 87, 108, 0.1),
+                    0 0 20px rgba(245, 87, 108, 0.3);
+    }
+
+    .form-group input.valid {
+        border-color: #4caf50;
+        box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
+    }
+
+    .error-message {
+        color: #f5576c;
+        font-size: 0.9em;
+        margin-top: 5px;
+        display: none;
+        animation: slideDown 0.3s ease;
+    }
+
+    .error-message.show {
+        display: block;
+    }
+
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .form-group input:invalid:not(:placeholder-shown) {
+        border-color: #f5576c;
+    }
+
+    .form-group input:valid:not(:placeholder-shown) {
+        border-color: #4caf50;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <h1 class="form-title">➕ Add New Student</h1>
+    
+    <form method="POST" action="{% url 'add_student' %}">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label for="name">Full Name</label>
+            <input type="text" id="name" name="name" required placeholder="Enter student's full name">
+            <div class="error-message" id="name-error"></div>
+        </div>
+
+        <div class="form-group">
+            <label for="roll_number">Roll Number</label>
+            <input type="text" id="roll_number" name="roll_number" required placeholder="Enter roll number (1-9999)" pattern="[0-9]{1,4}" maxlength="4" minlength="1">
+            <div class="error-message" id="roll_number-error"></div>
+        </div>
+
+        <div class="form-group">
+            <label for="email">Email Address (Optional)</label>
+            <input type="email" id="email" name="email" placeholder="Enter email address (e.g., student@example.com)" pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$">
+            <div class="error-message" id="email-error"></div>
+        </div>
+
+        <div class="form-group">
+            <label for="phone">Phone Number</label>
+            <input type="tel" id="phone" name="phone" required placeholder="Enter 10-digit phone number" pattern="[0-9]{10}" maxlength="10" minlength="10">
+            <div class="error-message" id="phone-error"></div>
+        </div>
+
+        <div class="form-group">
+            <label for="course">Course</label>
+            <input type="text" id="course" name="course" required placeholder="Enter course name">
+            <div class="error-message" id="course-error"></div>
+        </div>
+
+        <div class="form-group">
+            <label for="fees">Fees (₹)</label>
+            <input type="number" id="fees" name="fees" required placeholder="Enter fees amount" step="0.01" min="0" max="99999999.99">
+            <div class="error-message" id="fees-error"></div>
+        </div>
+
+        <button type="submit" class="submit-btn">Add Student ✨</button>
+    </form>
+
+    <a href="{% url 'home' %}" class="back-link">← Back to Home</a>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Get all input elements
+    const nameInput = document.getElementById('name');
+    const rollNumberInput = document.getElementById('roll_number');
+    const emailInput = document.getElementById('email');
+    const phoneInput = document.getElementById('phone');
+    const courseInput = document.getElementById('course');
+    const feesInput = document.getElementById('fees');
+    
+    // Get error message elements
+    const nameError = document.getElementById('name-error');
+    const rollNumberError = document.getElementById('roll_number-error');
+    const emailError = document.getElementById('email-error');
+    const phoneError = document.getElementById('phone-error');
+    const courseError = document.getElementById('course-error');
+    const feesError = document.getElementById('fees-error');
+
+    // Name validation
+    nameInput.addEventListener('input', function() {
+        const name = this.value.trim();
+        // Check if name contains any digits
+        if (name && /\d/.test(name)) {
+            this.classList.add('invalid');
+            this.classList.remove('valid');
+            nameError.textContent = 'Name cannot contain numbers/digits!';
+            nameError.classList.add('show');
+        } else if (name && name.length < 2) {
+            this.classList.add('invalid');
+            this.classList.remove('valid');
+            nameError.textContent = 'Name must be at least 2 characters long';
+            nameError.classList.add('show');
+        } else if (name) {
+            this.classList.add('valid');
+            this.classList.remove('invalid');
+            nameError.classList.remove('show');
+        } else {
+            this.classList.remove('invalid', 'valid');
+            nameError.classList.remove('show');
+        }
+    });
+
+    // Roll number validation (1-9999, 1-4 digits)
+    rollNumberInput.addEventListener('input', function() {
+        // Remove non-digit characters
+        let rollNumber = this.value.replace(/\D/g, '');
+        this.value = rollNumber;
+        
+        if (rollNumber) {
+            const rollNumInt = parseInt(rollNumber);
+            if (rollNumber.length > 4 || rollNumInt < 1 || rollNumInt > 9999) {
+                this.classList.add('invalid');
+                this.classList.remove('valid');
+                rollNumberError.textContent = 'Roll number must be between 1 and 9999 (1-4 digits)';
+                rollNumberError.classList.add('show');
+            } else {
+                this.classList.add('valid');
+                this.classList.remove('invalid');
+                rollNumberError.classList.remove('show');
+            }
+        } else {
+            this.classList.remove('invalid', 'valid');
+            rollNumberError.classList.remove('show');
+        }
+    });
+
+    // Email validation
+    emailInput.addEventListener('input', function() {
+        const email = this.value.trim();
+        const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+        
+        if (email && !emailPattern.test(email)) {
+            this.classList.add('invalid');
+            this.classList.remove('valid');
+            emailError.textContent = 'Please enter a valid email address (e.g., student@example.com)';
+            emailError.classList.add('show');
+        } else if (email && emailPattern.test(email)) {
+            this.classList.add('valid');
+            this.classList.remove('invalid');
+            emailError.classList.remove('show');
+        } else {
+            this.classList.remove('invalid', 'valid');
+            emailError.classList.remove('show');
+        }
+    });
+
+    // Phone validation
+    phoneInput.addEventListener('input', function() {
+        // Remove non-digit characters
+        let phone = this.value.replace(/\D/g, '');
+        this.value = phone;
+        
+        if (phone && phone.length !== 10) {
+            this.classList.add('invalid');
+            this.classList.remove('valid');
+            phoneError.textContent = 'Phone number must be exactly 10 digits';
+            phoneError.classList.add('show');
+        } else if (phone && phone.length === 10) {
+            this.classList.add('valid');
+            this.classList.remove('invalid');
+            phoneError.classList.remove('show');
+        } else {
+            this.classList.remove('invalid', 'valid');
+            phoneError.classList.remove('show');
+        }
+    });
+
+    // Course validation
+    courseInput.addEventListener('input', function() {
+        const course = this.value.trim();
+        if (course && course.length < 2) {
+            this.classList.add('invalid');
+            this.classList.remove('valid');
+            courseError.textContent = 'Course name must be at least 2 characters long';
+            courseError.classList.add('show');
+        } else if (course) {
+            this.classList.add('valid');
+            this.classList.remove('invalid');
+            courseError.classList.remove('show');
+        } else {
+            this.classList.remove('invalid', 'valid');
+            courseError.classList.remove('show');
+        }
+    });
+
+    // Fees validation
+    feesInput.addEventListener('input', function() {
+        const fees = this.value.trim();
+        if (fees) {
+            const feesNum = parseFloat(fees);
+            if (isNaN(feesNum)) {
+                this.classList.add('invalid');
+                this.classList.remove('valid');
+                feesError.textContent = 'Fees must be a valid number';
+                feesError.classList.add('show');
+            } else if (feesNum < 0) {
+                this.classList.add('invalid');
+                this.classList.remove('valid');
+                feesError.textContent = 'Fees cannot be negative';
+                feesError.classList.add('show');
+            } else if (feesNum > 99999999.99) {
+                this.classList.add('invalid');
+                this.classList.remove('valid');
+                feesError.textContent = 'Fees amount is too large (max: 99,999,999.99)';
+                feesError.classList.add('show');
+            } else {
+                this.classList.add('valid');
+                this.classList.remove('invalid');
+                feesError.classList.remove('show');
+            }
+        } else {
+            this.classList.remove('invalid', 'valid');
+            feesError.classList.remove('show');
+        }
+    });
+
+    // Form submission validation
+    document.querySelector('form').addEventListener('submit', function(e) {
+        let isValid = true;
+        
+        // Validate name
+        const name = nameInput.value.trim();
+        if (!name || name.length < 2) {
+            e.preventDefault();
+            nameInput.focus();
+            nameError.textContent = 'Name is required and must be at least 2 characters long';
+            nameError.classList.add('show');
+            nameInput.classList.add('invalid');
+            isValid = false;
+        } else if (/\d/.test(name)) {
+            e.preventDefault();
+            if (isValid) nameInput.focus();
+            nameError.textContent = 'Name cannot contain numbers/digits!';
+            nameError.classList.add('show');
+            nameInput.classList.add('invalid');
+            isValid = false;
+        }
+        
+        // Validate roll number
+        const rollNumber = rollNumberInput.value.trim();
+        if (!rollNumber || !/^\d+$/.test(rollNumber)) {
+            e.preventDefault();
+            if (isValid) rollNumberInput.focus();
+            rollNumberError.textContent = 'Roll number is required and must contain only digits';
+            rollNumberError.classList.add('show');
+            rollNumberInput.classList.add('invalid');
+            isValid = false;
+        } else {
+            const rollNumInt = parseInt(rollNumber);
+            if (rollNumber.length > 4 || rollNumInt < 1 || rollNumInt > 9999) {
+                e.preventDefault();
+                if (isValid) rollNumberInput.focus();
+                rollNumberError.textContent = 'Roll number must be between 1 and 9999 (1-4 digits)';
+                rollNumberError.classList.add('show');
+                rollNumberInput.classList.add('invalid');
+                isValid = false;
+            }
+        }
+        
+        // Validate phone
+        const phone = phoneInput.value.trim();
+        if (!phone || phone.length !== 10 || !/^\d+$/.test(phone)) {
+            e.preventDefault();
+            if (isValid) phoneInput.focus();
+            phoneError.textContent = 'Phone number is required and must be exactly 10 digits';
+            phoneError.classList.add('show');
+            phoneInput.classList.add('invalid');
+            isValid = false;
+        }
+        
+        // Validate course
+        const course = courseInput.value.trim();
+        if (!course || course.length < 2) {
+            e.preventDefault();
+            if (isValid) courseInput.focus();
+            courseError.textContent = 'Course is required and must be at least 2 characters long';
+            courseError.classList.add('show');
+            courseInput.classList.add('invalid');
+            isValid = false;
+        }
+        
+        // Validate fees
+        const fees = feesInput.value.trim();
+        if (!fees) {
+            e.preventDefault();
+            if (isValid) feesInput.focus();
+            feesError.textContent = 'Fees is required';
+            feesError.classList.add('show');
+            feesInput.classList.add('invalid');
+            isValid = false;
+        } else {
+            const feesNum = parseFloat(fees);
+            if (isNaN(feesNum)) {
+                e.preventDefault();
+                if (isValid) feesInput.focus();
+                feesError.textContent = 'Fees must be a valid number';
+                feesError.classList.add('show');
+                feesInput.classList.add('invalid');
+                isValid = false;
+            } else if (feesNum < 0) {
+                e.preventDefault();
+                if (isValid) feesInput.focus();
+                feesError.textContent = 'Fees cannot be negative';
+                feesError.classList.add('show');
+                feesInput.classList.add('invalid');
+                isValid = false;
+            } else if (feesNum > 99999999.99) {
+                e.preventDefault();
+                if (isValid) feesInput.focus();
+                feesError.textContent = 'Fees amount is too large (max: 99,999,999.99)';
+                feesError.classList.add('show');
+                feesInput.classList.add('invalid');
+                isValid = false;
+            }
+        }
+        
+        // Validate email (optional but if provided, must be valid)
+        const email = emailInput.value.trim();
+        const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+        if (email && !emailPattern.test(email)) {
+            e.preventDefault();
+            if (isValid) emailInput.focus();
+            emailError.textContent = 'Please enter a valid email address';
+            emailError.classList.add('show');
+            emailInput.classList.add('invalid');
+            isValid = false;
+        }
+        
+        return isValid;
+    });
+</script>
+{% endblock %}
+

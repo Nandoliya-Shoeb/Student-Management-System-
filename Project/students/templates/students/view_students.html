@@ -1,0 +1,205 @@
+{% extends 'students/base.html' %}
+
+{% block title %}View Students - Student Record Management System{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-title {
+        text-align: center;
+        font-size: 2.5em;
+        margin-bottom: 30px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .table-container {
+        overflow-x: auto;
+        animation: fadeIn 0.6s ease;
+    }
+
+    .students-table {
+        width: 100%;
+        border-collapse: collapse;
+        background: white;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .students-table thead {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+
+    .students-table th {
+        padding: 20px;
+        text-align: left;
+        font-weight: 600;
+        font-size: 1.1em;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .students-table td {
+        padding: 15px 20px;
+        border-bottom: 1px solid #eee;
+        transition: all 0.3s ease;
+    }
+
+    .students-table tbody tr {
+        transition: all 0.3s ease;
+    }
+
+    .students-table tbody tr:hover {
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+        transform: scale(1.01);
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .students-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 10px;
+    }
+
+    .btn-edit, .btn-delete {
+        padding: 8px 15px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 0.9em;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .btn-edit {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+
+    .btn-edit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+    }
+
+    .btn-delete {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+    }
+
+    .btn-delete:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(245, 87, 108, 0.3);
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: #666;
+    }
+
+    .empty-state-icon {
+        font-size: 5em;
+        margin-bottom: 20px;
+    }
+
+    .empty-state-text {
+        font-size: 1.5em;
+        margin-bottom: 20px;
+    }
+
+    .add-student-link {
+        display: inline-block;
+        padding: 12px 30px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        text-decoration: none;
+        border-radius: 25px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        margin-top: 20px;
+    }
+
+    .add-student-link:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+    }
+
+    @media (max-width: 768px) {
+        .students-table {
+            font-size: 0.9em;
+        }
+
+        .students-table th,
+        .students-table td {
+            padding: 10px;
+        }
+
+        .action-buttons {
+            flex-direction: column;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<h1 class="page-title">📋 All Students</h1>
+
+<div style="text-align: center; margin-bottom: 20px;">
+    <a href="{% url 'view_deleted_students' %}" style="display: inline-block; padding: 10px 25px; background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; text-decoration: none; border-radius: 20px; font-weight: 600; transition: all 0.3s ease;">
+        🗑️ View Deleted Records
+    </a>
+</div>
+
+<div class="table-container">
+    {% if students_data %}
+    <table class="students-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Roll Number</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Course</th>
+                <th>Fees (₹)</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in students_data %}
+            <tr>
+                <td>{{ item.display_id }}</td>
+                <td><strong>{{ item.student.name }}</strong></td>
+                <td>{{ item.student.roll_number }}</td>
+                <td>{{ item.student.email|default:"—" }}</td>
+                <td>{{ item.student.phone }}</td>
+                <td>{{ item.student.course }}</td>
+                <td>₹{{ item.student.fees|floatformat:2 }}</td>
+                <td>
+                    <div class="action-buttons">
+                        <a href="{% url 'edit_student' item.student.id %}" class="btn-edit">✏️ Edit</a>
+                        <a href="{% url 'delete_student' item.student.id %}" class="btn-delete">❌ Delete</a>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-state-icon">📭</div>
+        <div class="empty-state-text">No students found!</div>
+        <a href="{% url 'add_student' %}" class="add-student-link">Add Your First Student</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+

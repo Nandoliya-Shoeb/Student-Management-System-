@@ -1,0 +1,335 @@
+{% extends 'students/base.html' %}
+
+{% block title %}Deleted Records - Student Record Management System{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-title {
+        text-align: center;
+        font-size: 2.5em;
+        margin-bottom: 30px;
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .table-container {
+        overflow-x: auto;
+        animation: fadeIn 0.6s ease;
+    }
+
+    .students-table {
+        width: 100%;
+        border-collapse: collapse;
+        background: white;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .students-table thead {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+    }
+
+    .students-table th {
+        padding: 20px;
+        text-align: left;
+        font-weight: 600;
+        font-size: 1.1em;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .students-table td {
+        padding: 15px 20px;
+        border-bottom: 1px solid #eee;
+        transition: all 0.3s ease;
+    }
+
+    .students-table tbody tr {
+        transition: all 0.3s ease;
+        opacity: 0.8;
+    }
+
+    .students-table tbody tr:hover {
+        background: linear-gradient(135deg, rgba(240, 147, 251, 0.1) 0%, rgba(245, 87, 108, 0.1) 100%);
+        transform: scale(1.01);
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        opacity: 1;
+    }
+
+    .students-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: #666;
+    }
+
+    .empty-state-icon {
+        font-size: 5em;
+        margin-bottom: 20px;
+    }
+
+    .empty-state-text {
+        font-size: 1.5em;
+        margin-bottom: 20px;
+    }
+
+    .back-link {
+        display: inline-block;
+        padding: 12px 30px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        text-decoration: none;
+        border-radius: 25px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        margin-top: 20px;
+    }
+
+    .back-link:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+    }
+
+    .deleted-badge {
+        display: inline-block;
+        padding: 5px 10px;
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+        border-radius: 15px;
+        font-size: 0.85em;
+        font-weight: 600;
+        margin-left: 10px;
+    }
+
+    .btn-permanent-delete {
+        padding: 8px 15px;
+        background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 0.9em;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .btn-permanent-delete:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(220, 53, 69, 0.3);
+    }
+
+    /* Modal Styles */
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        overflow: auto;
+        background-color: rgba(0, 0, 0, 0.5);
+        animation: fadeIn 0.3s ease;
+    }
+
+    .modal-content {
+        background-color: white;
+        margin: 15% auto;
+        padding: 30px;
+        border-radius: 15px;
+        width: 90%;
+        max-width: 500px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        animation: slideDown 0.3s ease;
+    }
+
+    @keyframes slideDown {
+        from {
+            transform: translateY(-50px);
+            opacity: 0;
+        }
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+
+    .modal-header {
+        font-size: 1.5em;
+        font-weight: 600;
+        margin-bottom: 20px;
+        color: #dc3545;
+        text-align: center;
+    }
+
+    .modal-body {
+        font-size: 1.1em;
+        margin-bottom: 30px;
+        text-align: center;
+        color: #333;
+    }
+
+    .modal-footer {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+    }
+
+    .btn-modal {
+        padding: 12px 30px;
+        border: none;
+        border-radius: 25px;
+        cursor: pointer;
+        font-size: 1em;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .btn-modal-cancel {
+        background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%);
+        color: white;
+    }
+
+    .btn-modal-cancel:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(108, 117, 125, 0.3);
+    }
+
+    .btn-modal-delete {
+        background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+        color: white;
+    }
+
+    .btn-modal-delete:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(220, 53, 69, 0.3);
+    }
+
+    @media (max-width: 768px) {
+        .students-table {
+            font-size: 0.9em;
+        }
+
+        .students-table th,
+        .students-table td {
+            padding: 10px;
+        }
+
+        .modal-content {
+            width: 95%;
+            padding: 20px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<h1 class="page-title">🗑️ Deleted Records</h1>
+
+<div style="text-align: center; margin-bottom: 20px;">
+    <a href="{% url 'view_students' %}" class="back-link">← Back to Students List</a>
+</div>
+
+<div class="table-container">
+    {% if students_data %}
+    <table class="students-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Roll Number</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Course</th>
+                <th>Fees (₹)</th>
+                <th>Deleted At</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in students_data %}
+            <tr>
+                <td>{{ item.display_id }}</td>
+                <td><strong>{{ item.student.name }}</strong></td>
+                <td>{{ item.student.roll_number }}</td>
+                <td>{{ item.student.email|default:"—" }}</td>
+                <td>{{ item.student.phone }}</td>
+                <td>{{ item.student.course }}</td>
+                <td>₹{{ item.student.fees|floatformat:2 }}</td>
+                <td>{{ item.student.deleted_at|date:"d M Y, h:i A" }}</td>
+                <td>
+                    <button class="btn-permanent-delete" onclick="openDeleteModal({{ item.student.id }}, '{{ item.student.name }}')">
+                        🗑️ Permanent Delete
+                    </button>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-state-icon">📭</div>
+        <div class="empty-state-text">No deleted records found!</div>
+        <a href="{% url 'view_students' %}" class="back-link">← Back to Students List</a>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div id="deleteModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">⚠️ Permanent Delete Confirmation</div>
+        <div class="modal-body">
+            <p>Are you sure you want to <strong>permanently delete</strong> this student record?</p>
+            <p style="margin-top: 15px; font-weight: 600; color: #dc3545;" id="studentName"></p>
+            <p style="margin-top: 10px; font-size: 0.9em; color: #666;">This action cannot be undone!</p>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-modal btn-modal-cancel" onclick="closeDeleteModal()">Cancel</button>
+            <form id="deleteForm" method="POST" style="display: inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn-modal btn-modal-delete">Permanent Delete</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function openDeleteModal(studentId, studentName) {
+        document.getElementById('deleteModal').style.display = 'block';
+        document.getElementById('studentName').textContent = 'Student: ' + studentName;
+        document.getElementById('deleteForm').action = '{% url "permanent_delete_student" 0 %}'.replace('0', studentId);
+    }
+
+    function closeDeleteModal() {
+        document.getElementById('deleteModal').style.display = 'none';
+    }
+
+    // Close modal when clicking outside of it
+    window.onclick = function(event) {
+        const modal = document.getElementById('deleteModal');
+        if (event.target == modal) {
+            closeDeleteModal();
+        }
+    }
+
+    // Close modal with Escape key
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape') {
+            closeDeleteModal();
+        }
+    });
+</script>
+{% endblock %}
+

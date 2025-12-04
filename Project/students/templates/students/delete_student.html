@@ -1,0 +1,171 @@
+{% extends 'students/base.html' %}
+
+{% block title %}Delete Student - Student Record Management System{% endblock %}
+
+{% block extra_css %}
+<style>
+    .delete-container {
+        max-width: 500px;
+        margin: 0 auto;
+        text-align: center;
+        animation: fadeInScale 0.6s ease;
+    }
+
+    @keyframes fadeInScale {
+        from {
+            opacity: 0;
+            transform: scale(0.9);
+        }
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    .delete-icon {
+        font-size: 5em;
+        margin-bottom: 20px;
+        animation: shake 0.5s ease;
+    }
+
+    @keyframes shake {
+        0%, 100% {
+            transform: translateX(0);
+        }
+        25% {
+            transform: translateX(-10px);
+        }
+        75% {
+            transform: translateX(10px);
+        }
+    }
+
+    .delete-title {
+        font-size: 2em;
+        color: #f5576c;
+        margin-bottom: 20px;
+    }
+
+    .delete-message {
+        font-size: 1.2em;
+        color: #666;
+        margin-bottom: 30px;
+        line-height: 1.6;
+    }
+
+    .student-info {
+        background: rgba(245, 87, 108, 0.1);
+        padding: 20px;
+        border-radius: 10px;
+        margin-bottom: 30px;
+        border-left: 4px solid #f5576c;
+    }
+
+    .student-info p {
+        margin: 10px 0;
+        font-size: 1.1em;
+    }
+
+    .student-info strong {
+        color: #333;
+    }
+
+    .delete-buttons {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+    }
+
+    .btn-confirm, .btn-cancel {
+        padding: 12px 30px;
+        border: none;
+        border-radius: 25px;
+        font-size: 1.1em;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .btn-confirm {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+        box-shadow: 0 5px 15px rgba(245, 87, 108, 0.3);
+    }
+
+    .btn-confirm:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(245, 87, 108, 0.4);
+    }
+
+    .btn-cancel {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+    }
+
+    .btn-cancel:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+    }
+
+    .delete-form {
+        display: inline;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="delete-container">
+    <div class="delete-icon">⚠️</div>
+    <h1 class="delete-title">Delete Student Record</h1>
+    <p class="delete-message">Are you sure you want to delete this student record? This action cannot be undone.</p>
+
+    <div class="student-info">
+        <p><strong>Name:</strong> {{ student.name }}</p>
+        <p><strong>Roll Number:</strong> {{ student.roll_number }}</p>
+        <p><strong>Email:</strong> {{ student.email }}</p>
+        <p><strong>Course:</strong> {{ student.course }}</p>
+    </div>
+
+    <div class="delete-buttons">
+        <form method="POST" action="{% url 'delete_student' student.id %}" class="delete-form">
+            {% csrf_token %}
+            <button type="submit" class="btn-confirm" onclick="return confirm('Are you absolutely sure?')">Yes, Delete</button>
+        </form>
+        <a href="{% url 'view_students' %}" class="btn-cancel">Cancel</a>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Fade out animation before deletion
+    document.querySelector('.delete-form').addEventListener('submit', function(e) {
+        const container = document.querySelector('.delete-container');
+        container.style.animation = 'fadeOut 0.5s ease forwards';
+    });
+
+    // Add fadeOut animation if not already in CSS
+    if (!document.querySelector('style').textContent.includes('fadeOut')) {
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fadeOut {
+                from {
+                    opacity: 1;
+                    transform: scale(1);
+                }
+                to {
+                    opacity: 0;
+                    transform: scale(0.9);
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    }
+</script>
+{% endblock %}
+
+
+
